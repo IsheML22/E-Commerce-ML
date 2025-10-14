@@ -1,0 +1,241 @@
+﻿@model List<E_Commerce_Project.Models.CartItem>
+
+@{
+    ViewData["Title"] = "Tu carrito - Multimarcas M.L";
+}
+
+<style>
+    body {
+        background-color: #f5f5f7;
+        color: #1d1d1f;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    h2 {
+        text-align: center;
+        font-weight: 600;
+        margin: 40px 0 30px;
+        color: #1d1d1f;
+        font-size: 2rem;
+    }
+
+    .cart-container {
+        max-width: 900px;
+        margin: 0 auto;
+        background: #fff;
+        border-radius: 24px;
+        padding: 40px;
+        box-shadow: 0 15px 35px rgba(0,0,0,0.08);
+    }
+
+    .cart-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #e5e5ea;
+        padding: 20px 0;
+        transition: background 0.3s ease;
+    }
+
+    .cart-item:hover {
+        background-color: #fafafa;
+    }
+
+    .cart-item img {
+        width: 90px;
+        height: 90px;
+        object-fit: cover;
+        border-radius: 12px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+
+    .cart-item-info {
+        flex: 1;
+        margin-left: 25px;
+    }
+
+    .cart-item-info h5 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        margin: 0 0 3px;
+    }
+
+    .cart-item-info p {
+        margin: 2px 0;
+        color: #6e6e73;
+        font-size: 0.9rem;
+    }
+
+    .price-unit {
+        color: #0071e3;
+        font-weight: 500;
+        font-size: 0.95rem;
+    }
+
+    .quantity-controls {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .quantity-controls button {
+        background: #0071e3;
+        color: white;
+        border: none;
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        font-size: 1rem;
+        font-weight: 600;
+        transition: background 0.3s ease;
+    }
+
+    .quantity-controls button:hover {
+        background: #005bb5;
+    }
+
+    .quantity-controls span {
+        font-weight: 600;
+        min-width: 25px;
+        text-align: center;
+    }
+
+    .subtotal {
+        font-weight: 600;
+        font-size: 1rem;
+        color: #0071e3;
+        min-width: 120px;
+        text-align: right;
+    }
+
+    .remove-btn {
+        background: transparent;
+        border: none;
+        color: #ff3b30;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: color 0.3s ease;
+    }
+
+    .remove-btn:hover {
+        color: #d32f2f;
+    }
+
+    .cart-summary {
+        margin-top: 30px;
+        text-align: right;
+    }
+
+    .cart-summary h4 {
+        font-weight: 600;
+        font-size: 1.3rem;
+    }
+
+    .btn-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 15px;
+        margin-top: 20px;
+    }
+
+    .clear-btn, .continue-btn {
+        border: none;
+        border-radius: 30px;
+        padding: 10px 22px;
+        font-weight: 500;
+        transition: background 0.3s ease, transform 0.2s ease;
+    }
+
+    .clear-btn {
+        background-color: #ff3b30;
+        color: white;
+    }
+
+    .clear-btn:hover {
+        background-color: #d32f2f;
+        transform: scale(1.05);
+    }
+
+    .continue-btn {
+        background-color: #0071e3;
+        color: white;
+        text-decoration: none;
+        display: inline-block;
+    }
+
+    .continue-btn:hover {
+        background-color: #005bb5;
+        transform: scale(1.05);
+    }
+
+    .empty-cart {
+        text-align: center;
+        color: #6e6e73;
+        font-size: 1.1rem;
+        margin-top: 80px;
+    }
+</style>
+
+<div class="container py-5">
+    <h2>Tu carrito</h2>
+
+    @if (Model != null && Model.Any())
+    {
+        <div class="cart-container">
+            @foreach (var item in Model)
+            {
+                <div class="cart-item">
+                    <img src="@item.ImagenUrl" alt="@item.Nombre" />
+
+                    <div class="cart-item-info">
+                        <h5>@item.Nombre</h5>
+                        <p>@item.Descripcion</p>
+                        <p class="price-unit">$@item.Precio.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("es-CO")) c/u</p>
+                    </div>
+
+                    <div class="quantity-controls">
+                        <form asp-action="DecreaseQuantity" method="post">
+                            <input type="hidden" name="id" value="@item.ProductoId" />
+                            <button type="submit">−</button>
+                        </form>
+
+                        <span>@item.Cantidad</span>
+
+                        <form asp-action="IncreaseQuantity" method="post">
+                            <input type="hidden" name="id" value="@item.ProductoId" />
+                            <button type="submit">+</button>
+                        </form>
+                    </div>
+
+                    <div class="subtotal">
+                        $@item.Subtotal.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("es-CO"))
+                    </div>
+
+                    <form asp-action="RemoveFromCart" method="post">
+                        <input type="hidden" name="id" value="@item.ProductoId" />
+                        <button type="submit" class="remove-btn">🗑️</button>
+                    </form>
+                </div>
+            }
+
+            <div class="cart-summary">
+                <h4>Total: $@ViewBag.Total.ToString("N0", System.Globalization.CultureInfo.GetCultureInfo("es-CO"))</h4>
+
+                <div class="btn-actions">
+                    <a asp-controller="Productos" asp-action="Index" class="continue-btn">← Seguir comprando</a>
+
+                    <form asp-action="ClearCart" method="post">
+                        <button type="submit" class="clear-btn">Vaciar carrito</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="empty-cart">
+            <p>Tu carrito está vacío.</p>
+            <a asp-controller="Productos" asp-action="Index" class="continue-btn mt-3">Explorar productos</a>
+        </div>
+    }
+</div>

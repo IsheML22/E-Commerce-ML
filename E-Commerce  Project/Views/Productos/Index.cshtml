@@ -1,0 +1,241 @@
+﻿@model IEnumerable<E_Commerce_Project.Models.Producto>
+
+@{
+    ViewData["Title"] = "Productos - Multimarcas M.L";
+}
+
+<style>
+    body {
+        background-color: #f5f5f7;
+        color: #1d1d1f;
+        font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Helvetica Neue", Arial, sans-serif;
+    }
+
+    /* 🎯 Hero Section */
+    .hero {
+        background: linear-gradient(180deg, #ffffff, #f5f5f7);
+        padding: 80px 20px 60px;
+        text-align: center;
+        border-radius: 0 0 40px 40px;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        margin-bottom: 50px;
+        animation: fadeInHero 0.8s ease forwards;
+    }
+
+    .hero h1 {
+        font-size: 2.5rem;
+        font-weight: 700;
+        color: #1d1d1f;
+        margin-bottom: 10px;
+        opacity: 0;
+        animation: fadeInUp 1s ease forwards 0.3s;
+    }
+
+    .hero p {
+        color: #6e6e73;
+        font-size: 1.1rem;
+        margin-top: 10px;
+        opacity: 0;
+        animation: fadeInUp 1s ease forwards 0.5s;
+    }
+
+    @@keyframes fadeInHero {
+        from { opacity: 0; transform: translateY(-20px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    @@keyframes fadeInUp {
+        from { opacity: 0; transform: translateY(30px); }
+        to { opacity: 1; transform: translateY(0); }
+    }
+
+    .container {
+        margin-top: 20px;
+    }
+
+    h2 {
+        font-weight: 600;
+        text-align: center;
+        margin-bottom: 10px;
+    }
+
+    p.subtitle {
+        text-align: center;
+        color: #6e6e73;
+        margin-bottom: 35px;
+    }
+
+    .add-btn {
+        display: inline-block;
+        background-color: #0071e3;
+        color: white;
+        border-radius: 30px;
+        padding: 10px 22px;
+        font-size: 1rem;
+        text-decoration: none;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+    }
+
+    .add-btn:hover {
+        background-color: #005bb5;
+        text-decoration: none;
+        color: white;
+        transform: translateY(-2px);
+    }
+
+    /* ✨ Apple Glass Effect for Cards */
+    .card {
+        border: 1px solid rgba(255, 255, 255, 0.4);
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.6);
+        backdrop-filter: blur(12px);
+        overflow: hidden;
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+        transition: all 0.5s ease;
+        position: relative;
+        opacity: 0;
+        transform: translateY(25px);
+        animation: fadeInCard 0.7s ease forwards;
+    }
+
+    @@keyframes fadeInCard {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .card:hover {
+        transform: translateY(-8px) scale(1.02);
+        box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+        background: rgba(255, 255, 255, 0.75);
+    }
+
+    .card img {
+        width: 100%;
+        height: 230px;
+        object-fit: cover;
+        background-color: #f2f2f2;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+        transition: transform 0.4s ease;
+    }
+
+    .card:hover img {
+        transform: scale(1.05);
+    }
+
+    .card-body {
+        padding: 20px;
+        text-align: center;
+    }
+
+    .card-title {
+        font-weight: 600;
+        font-size: 1.1rem;
+        color: #1d1d1f;
+        margin-bottom: 8px;
+    }
+
+    .price {
+        font-size: 1.2rem;
+        font-weight: 600;
+        color: #0071e3;
+        margin-bottom: 15px;
+    }
+
+    .btn-apple {
+        border-radius: 30px;
+        padding: 7px 18px;
+        font-weight: 500;
+        transition: all 0.3s ease;
+        border: none;
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-edit {
+        background-color: #0071e3;
+        color: white;
+    }
+
+    .btn-edit:hover {
+        background-color: #005bb5;
+        transform: translateY(-2px);
+    }
+
+    .btn-delete {
+        background-color: #e74c3c;
+        color: white;
+    }
+
+    .btn-delete:hover {
+        background-color: #c0392b;
+        transform: translateY(-2px);
+    }
+
+    .btn-cart {
+        background: linear-gradient(90deg, #34c759, #30b853);
+        color: white;
+        box-shadow: 0 3px 10px rgba(52,199,89,0.3);
+    }
+
+    .btn-cart:hover {
+        background: linear-gradient(90deg, #28a745, #239d3c);
+        transform: translateY(-2px);
+    }
+
+    .no-products {
+        text-align: center;
+        color: #6e6e73;
+        font-size: 1rem;
+        margin-top: 50px;
+    }
+</style>
+
+<!-- 🍏 Nueva sección hero -->
+
+<div class="container py-5">
+    <div class="text-center mb-4">
+        <h2>Explora Nuestros Productos</h2>
+        <p class="subtitle">Tecnología, innovación y diseño en cada detalle.</p>
+        <a asp-action="Create" class="add-btn">Agregar nuevo producto</a>
+    </div>
+
+    <div class="row row-cols-1 row-cols-md-3 g-4">
+        @if (Model != null && Model.Any())
+        {
+            foreach (var item in Model)
+            {
+                <div class="col">
+                    <div class="card h-100">
+                        <img src="@item.ImagenUrl" alt="@item.Nombre" />
+                        <div class="card-body">
+                            <h5 class="card-title">@item.Nombre</h5>
+                            <p class="price">$@item.Precio.ToString("N0")</p>
+
+                            <div class="d-flex justify-content-center gap-2 mb-3">
+                                <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-apple btn-edit">Editar</a>
+                                <a asp-action="Delete" asp-route-id="@item.Id" class="btn btn-apple btn-delete">Eliminar</a>
+                            </div>
+
+                            <!-- 🛒 Botón Agregar al Carrito -->
+                            <form asp-controller="Cart" asp-action="AddToCart" method="post">
+                                <input type="hidden" name="id" value="@item.Id" />
+                                <button type="submit" class="btn btn-apple btn-cart">
+                                    🛒 Agregar al carrito
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <div class="col-12 no-products">
+                <p>No hay productos disponibles aún.</p>
+            </div>
+        }
+    </div>
+</div>
